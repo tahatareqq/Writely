@@ -1,0 +1,38 @@
+# Swift and Xcode build output
+.build/
+.swiftpm/
+DerivedData/
+dist/
+
+# macOS/editor noise
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*.swo
+*~
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Generated apps, models, and local language assets
+*.app/
+*.gguf
+*.model
+llama-server
+*.dylib
+*.jar
+LanguageTool/
+JavaRuntime/
+*.pid
+*.log
+
+# Caches
+.cache/
+*.cache
