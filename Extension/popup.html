@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-32.png" alt="">
+    <div>
+      <h1>Writely</h1>
+      <p id="app-status" class="muted">Connecting…</p>
+    </div>
+  </header>
+  <main id="consent" hidden>
+    <h2>Before you enable Writely</h2>
+    <p>When enabled, Writely reads text in editable fields on sites where it is on, then sends that text to the Writely app on this Mac for proofreading or rewriting. Processing uses local services on this Mac; the extension does not send page text to a remote server.</p>
+    <p>Writely does not read password, search, or code fields. You can turn it off globally or for individual sites at any time.</p>
+    <p><a href="https://github.com/tahatareqq/Writely/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Read the privacy policy</a></p>
+    <button id="consent-button" type="button">I understand — enable Writely</button>
+  </main>
+  <div id="controls" hidden>
+  <section>
+    <label class="row">
+      <span>
+        <strong id="site-name">This site</strong>
+        <small id="site-hint" class="muted">Check writing on this site</small>
+      </span>
+      <input type="checkbox" id="site-toggle" class="switch">
+    </label>
+    <label class="row">
+      <span>
+        <strong>All sites</strong>
+        <small class="muted">Turn Writely on or off everywhere</small>
+      </span>
+      <input type="checkbox" id="global-toggle" class="switch">
+    </label>
+  </section>
+  <footer id="details" class="muted"></footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
