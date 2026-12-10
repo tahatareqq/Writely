@@ -77,7 +77,7 @@ async function hasPrivacyConsent() {
 
 // Tell open tabs when the user flips a site or the global switch in the popup.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || (!changes.disabledHosts && !changes.globallyDisabled)) return;
+  if (area !== "local" || (!changes.disabledHosts && !changes.globallyDisabled && !changes.privacyAccepted)) return;
   chrome.tabs.query({}, (tabs) => {
     for (const tab of tabs) {
       if (tab.id !== undefined) chrome.tabs.sendMessage(tab.id, { type: "settingsChanged" }).catch(() => {});

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Writely",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "On-device spelling, grammar and AI rewriting for text boxes on the web. Works with the Writely app on your Mac.",
   "permissions": ["storage"],
   "host_permissions": ["http://127.0.0.1/*"],
