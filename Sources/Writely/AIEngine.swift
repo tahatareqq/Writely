@@ -51,16 +51,18 @@ final class AIEngine: ObservableObject {
 
     var backendDescription: String {
         switch backend {
-        case .none: "Unavailable"
+        case .none: ollamaInstalled ? "Ollama (starts when used)" : (bundledModelInstalled ? "Built-in model (starts when used)" : "Not installed")
         case .ollama(let model): "Ollama · \(model)"
         case .bundled: "Built-in Qwen 2.5 (1.5B)"
         }
     }
 
-    /// Find a backend and load the model so the first real request is fast.
+    /// At launch, only use Ollama if it is already running (and preload its model so the
+    /// first rewrite is fast). Nothing is started here: Ollama or the built-in model start
+    /// the first time an AI action is actually used.
     func warmUp() {
         Task {
-            let backend = await detect(force: true)
+            let backend = await detect(force: true, launch: false)
             if case .ollama(let model) = backend {
                 _ = try? await ollamaChat(model: model, system: "Reply with OK.", user: "OK", maxTokens: 2, temperature: 0)
             }
@@ -93,8 +95,8 @@ final class AIEngine: ObservableObject {
         let maxTokens = min(2048, max(160, words * (mode == .expand ? 5 : 3) + 60))
         let temperature = mode == .fix ? 0.1 : 0.4
 
-        var backend = await detect(force: false)
-        if backend == .none { backend = await detect(force: true) }
+        var backend = await detect(force: false, launch: true)
+        if backend == .none { backend = await detect(force: true, launch: true) }
 
         let raw: String
         switch backend {
@@ -106,7 +108,7 @@ final class AIEngine: ObservableObject {
             } catch {
                 // Ollama may have been quit; try once more after re-detecting.
                 guard allowRetry else { throw error }
-                let retry = await detect(force: true)
+                let retry = await detect(force: true, launch: true)
                 guard retry != .none else { throw error }
                 return try await rewrite(text, mode: mode, allowRetry: false)
             }
@@ -130,13 +132,20 @@ final class AIEngine: ObservableObject {
     // MARK: - Backend detection
 
     func refreshModels() async {
-        _ = await detect(force: true)
+        _ = await detect(force: true, launch: true)
     }
 
-    private func detect(force: Bool) async -> Backend {
+    /// True when Ollama is installed, even if it isn't running yet.
+    var ollamaInstalled: Bool {
+        ["/Applications/Ollama.app", NSHomeDirectory() + "/Applications/Ollama.app", "/usr/local/bin/ollama", "/opt/homebrew/bin/ollama"]
+            .contains { FileManager.default.fileExists(atPath: $0) }
+    }
+
+    /// `launch: false` only looks for an Ollama that is already running.
+    private func detect(force: Bool, launch: Bool) async -> Backend {
         if !force, backend != .none, let lastDetect, Date().timeIntervalSince(lastDetect) < 120 { return backend }
         if let detectTask { return await detectTask.value }
-        let task = Task { await self.performDetect() }
+        let task = Task { await self.performDetect(launch: launch) }
         detectTask = task
         let result = await task.value
         detectTask = nil
@@ -145,10 +154,10 @@ final class AIEngine: ObservableObject {
         return result
     }
 
-    private func performDetect() async -> Backend {
+    private func performDetect(launch: Bool) async -> Backend {
         status = "Looking for Ollama…"
         var models = await fetchOllamaModels()
-        if models == nil, launchOllamaIfInstalled() {
+        if models == nil, launch, launchOllamaIfInstalled() {
             status = "Starting Ollama…"
             for _ in 0..<30 {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -174,6 +183,10 @@ final class AIEngine: ObservableObject {
         }
         ollamaModels = []
 
+        guard launch else {
+            status = (ollamaInstalled || bundledModelInstalled) ? "Starts when you use an AI action" : "No AI model found"
+            return .none
+        }
         if await startBundledServer() {
             status = "Ready"
             return .bundled

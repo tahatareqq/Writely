@@ -52,8 +52,12 @@ private struct GeneralTab: View {
                 Toggle("Picky mode (extra style and typography suggestions)", isOn: $settings.pickyMode)
                 HStack {
                     Circle().fill(ltInstalled ? Color.green : Color.orange).frame(width: 8, height: 8)
-                    Text(ltInstalled ? "Grammar engine: LanguageTool (offline)" : "LanguageTool not found — using the macOS spell checker only")
+                    Text(ltInstalled ? "Grammar engine: LanguageTool (offline)" : "LanguageTool not found. Using the basic macOS spell checker.")
                         .font(.system(size: 12)).foregroundStyle(.secondary)
+                }
+                if !ltInstalled {
+                    Text("For full grammar checking, run “bash scripts/install-languagetool.sh” from the Writely project folder in Terminal, then reopen Writely.")
+                        .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 if !settings.ignoredRules.isEmpty {
                     HStack {
